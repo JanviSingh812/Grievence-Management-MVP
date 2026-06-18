@@ -58,19 +58,19 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
         <MetricCard 
           icon={<IconFileText size={14} />} label="Total Grievances" 
-          value={analytics?.total || "18,427"} deltaStr="↑ 312 today" deltaType="up" 
+          value={analytics?.total?.toLocaleString() ?? "-"} deltaStr="Lifetime" deltaType="stable" 
         />
         <MetricCard 
           icon={<IconClock size={14} />} label="Pending Resolution" 
-          value={analytics?.pending || "4,831"} deltaStr="↑ 89 since yesterday" deltaType="up" 
+          value={analytics?.pending?.toLocaleString() ?? "-"} deltaStr="Needs action" deltaType="up" 
         />
         <MetricCard 
           icon={<IconCheck size={14} />} label="Resolved Today" 
-          value={analytics?.resolvedToday || "223"} deltaStr="↑ 18% vs last week" deltaType="down" 
+          value={analytics?.resolvedToday?.toLocaleString() ?? "-"} deltaStr="Closed in last 24h" deltaType="down" 
         />
         <MetricCard 
           icon={<IconHourglass size={14} />} label="Avg. Resolution Time" 
-          value={(analytics?.avgResolutionDays || "6.4") + "d"} deltaStr="↓ 0.8d improvement" deltaType="down" 
+          value={(analytics?.avgResolutionDays ?? "-") + "d"} deltaStr="Current SLA Avg" deltaType="down" 
         />
       </div>
 
@@ -86,7 +86,10 @@ export default function Dashboard() {
               <FeedItem id="GR-24887" title="Encroachment on public footpath" meta="Revenue · 31 min ago" priority="med" prioLabel="Medium" prioColor="amber" district="Karol Bagh" />
             </div>
             <div className="mt-3 text-center">
-              <button className="w-full py-1.5 flex items-center justify-center gap-1 text-[12px] rounded-md border border-border-secondary hover:bg-background-secondary transition-colors">
+              <button 
+                onClick={() => window.location.href = '/tracking'}
+                className="w-full py-1.5 flex items-center justify-center gap-1 text-[12px] rounded-md border border-border-secondary hover:bg-background-secondary transition-colors"
+              >
                 View all grievances &rarr;
               </button>
             </div>

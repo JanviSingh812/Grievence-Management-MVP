@@ -19,10 +19,10 @@ export default function Tracking() {
     <div className="flex flex-col gap-4 relative">
       {/* Tabs */}
       <div className="flex gap-1 border-b border-border-tertiary mb-2">
-        <Tab active={filter === 'all'} onClick={() => setFilter('all')} label="All (4,831)" />
-        <Tab active={filter === 'high'} onClick={() => setFilter('high')} label="High Priority (891)" />
-        <Tab active={filter === 'overdue'} onClick={() => setFilter('overdue')} label="Overdue (234)" />
-        <Tab active={filter === 'resolved'} onClick={() => setFilter('resolved')} label="Resolved Today (223)" />
+        <Tab active={filter === 'all'} onClick={() => setFilter('all')} label="All" />
+        <Tab active={filter === 'high'} onClick={() => setFilter('high')} label="High Priority" />
+        <Tab active={filter === 'overdue'} onClick={() => setFilter('overdue')} label="Overdue" />
+        <Tab active={filter === 'resolved'} onClick={() => setFilter('resolved')} label="Resolved" />
       </div>
 
       <Card 

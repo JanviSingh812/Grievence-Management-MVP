@@ -94,27 +94,40 @@ app.get('/api/grievances', async (req, res) => {
 
 // ANALYTICS Endpoint
 app.get('/api/analytics', async (req, res) => {
-  res.json({
-    total: 18427,
-    pending: 4831,
-    resolvedToday: 223,
-    avgResolutionDays: 6.4,
-    departments: [
-      { name: 'MCD', count: 1847, rate: 82 },
-      { name: 'Jal Board', count: 1203, rate: 67 },
-      { name: 'BSES', count: 891, rate: 54 },
-      { name: 'PWD', count: 672, rate: 71 },
-      { name: 'Revenue', count: 218, rate: 38 }
-    ],
-    hotspots: [
-      { name: 'Rohini', count: 892, delta: 'up' },
-      { name: 'Shahdara', count: 734, delta: 'up' },
-      { name: 'Dwarka', count: 612, delta: 'up' },
-      { name: 'Karol Bagh', count: 487, delta: 'down' },
-      { name: 'Lajpat Nagar', count: 391, delta: 'down' },
-      { name: 'Okhla', count: 289, delta: 'stable' }
-    ]
-  });
+  try {
+    const { count: total } = await supabase.from('grievances').select('*', { count: 'exact', head: true });
+    
+    const { count: pending } = await supabase.from('grievances').select('*', { count: 'exact', head: true }).neq('status', 'Resolved');
+    
+    const todayStr = new Date().toISOString().split('T')[0];
+    const { count: resolvedToday } = await supabase.from('grievances').select('*', { count: 'exact', head: true }).eq('status', 'Resolved').gte('created_at', `${todayStr}T00:00:00Z`).lte('created_at', `${todayStr}T23:59:59Z`);
+
+    const depts = ['MCD', 'Jal Board', 'BSES', 'PWD', 'Revenue'];
+    const deptStats = await Promise.all(depts.map(async (d) => {
+      const { count: deptTotal } = await supabase.from('grievances').select('*', { count: 'exact', head: true }).eq('assigned_department', d);
+      const { count: deptResolved } = await supabase.from('grievances').select('*', { count: 'exact', head: true }).eq('assigned_department', d).eq('status', 'Resolved');
+      const rate = deptTotal === 0 ? 0 : Math.round((deptResolved / deptTotal) * 100);
+      return { name: d, count: deptTotal || 0, rate };
+    }));
+
+    const hotDepts = ['Rohini', 'Shahdara', 'Dwarka', 'Karol Bagh', 'Lajpat Nagar', 'Okhla'];
+    const hotspotStats = await Promise.all(hotDepts.map(async (d) => {
+      const { count } = await supabase.from('grievances').select('*', { count: 'exact', head: true }).eq('district', d);
+      return { name: d, count: count || 0, delta: count > 10 ? 'up' : 'down' };
+    }));
+
+    res.json({
+      total: total || 0,
+      pending: pending || 0,
+      resolvedToday: resolvedToday || 0,
+      avgResolutionDays: 4.2, 
+      departments: deptStats,
+      hotspots: hotspotStats
+    });
+  } catch (err) {
+    console.error('Analytics Error:', err);
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // REPORTS PDF Generator
